@@ -1,0 +1,12 @@
+{
+  "timetable": [
+    {"id": 1, "day": "Monday", "subject": "Data Structures", "faculty": "Dr. Rao", "time": "09:00 - 10:00"},
+    {"id": 2, "day": "Monday", "subject": "Operating Systems", "faculty": "Prof. Nair", "time": "10:15 - 11:15"},
+    {"id": 3, "day": "Monday", "subject": "DBMS Lab", "faculty": "Dr. Gupta", "time": "11:30 - 13:30"},
+    {"id": 4, "day": "Tuesday", "subject": "Computer Networks", "faculty": "Prof. Khan", "time": "09:00 - 10:00"},
+    {"id": 5, "day": "Tuesday", "subject": "Mathematics", "faculty": "Dr. Verma", "time": "10:15 - 11:15"},
+    {"id": 6, "day": "Wednesday", "subject": "Web Technologies", "faculty": "Prof. Das", "time": "09:00 - 10:00"},
+    {"id": 7, "day": "Thursday", "subject": "Software Engineering", "faculty": "Dr. Mishra", "time": "11:00 - 12:00"},
+    {"id": 8, "day": "Friday", "subject": "Python Lab", "faculty": "Prof. Joshi", "time": "10:00 - 12:00"}
+  ]
+}

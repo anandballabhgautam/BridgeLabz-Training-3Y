@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q3 Task Manager</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#6b7385;--ac:#2f5bea;--bd:#e1e4ea;--ok:#1f9d55;--bad:#d64545}
+@media(prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1e222c;--ink:#eceff5;--mut:#98a0b3;--bd:#2e3340}}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+main{max-width:640px;margin:auto}h1{font-size:1.4rem;margin:0 0 16px}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--ac);color:#fff;border:0}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:8px}
+.msg{color:var(--mut);margin-top:12px}.err{color:var(--bad)}
+</style>
+<style>.done span{text-decoration:line-through;color:var(--mut)}.tag{margin-left:auto;font-size:.8rem;color:var(--mut)}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script></head>
+<body><main><h1>Tasks</h1>
+<select id="filter">
+  <option value="">All tasks</option>
+  <option value="Low">Low Priority</option>
+  <option value="Medium">Medium Priority</option>
+  <option value="High">High Priority</option>
+  <option value="completed">Completed</option>
+</select>
+<div id="list"></div></main>
+<script>
+const API = "http://localhost:3003/tasks";
+
+function load(){
+  const v = $("#filter").val();
+  let params = {};
+  if(v === "completed") params.completed = true;      // /tasks?completed=true
+  else if(v) params.priority = v;                     // /tasks?priority=High
+  $.get(API, params).done(render).fail(() => $("#list").html('<p class="msg err">Could not load tasks.</p>'));
+}
+function render(tasks){
+  const $l = $("#list").empty();
+  if(!tasks.length) return $l.html('<p class="msg">No tasks found.</p>');
+  tasks.forEach(t => $l.append(
+    `<label class="row ${t.completed ? "done" : ""}"><input type="checkbox" data-id="${t.id}" ${t.completed ? "checked" : ""}>
+      <span>${t.title}</span><em class="tag">${t.priority}</em></label>`));
+}
+$("#filter").on("change", load);
+$("#list").on("change", "input[type=checkbox]", function(){
+  const box = this, $row = $(box).closest(".row");
+  $.ajax({ url: API + "/" + $(box).data("id"), method: "PATCH", contentType: "application/json",
+            data: JSON.stringify({ completed: box.checked }) })
+    .done(() => $row.toggleClass("done", box.checked))
+    .fail(() => { box.checked = !box.checked; alert("Could not update task."); });
+});
+load();
+</script></body></html>

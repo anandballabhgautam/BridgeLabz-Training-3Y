@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q6 Registration</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#6b7385;--ac:#2f5bea;--bd:#e1e4ea;--ok:#1f9d55;--bad:#d64545}
+@media(prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1e222c;--ink:#eceff5;--mut:#98a0b3;--bd:#2e3340}}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+main{max-width:640px;margin:auto}h1{font-size:1.4rem;margin:0 0 16px}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--ac);color:#fff;border:0}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:8px}
+.msg{color:var(--mut);margin-top:12px}.err{color:var(--bad)}
+</style>
+<style>.f{display:grid;gap:12px;max-width:380px}label{display:grid;gap:4px;font-size:.9rem}.ok{color:var(--ok)}button:disabled{opacity:.6}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.7.2/axios.min.js"></script></head>
+<body><main><h1>Create account</h1>
+<div class="f" id="form">
+  <label>Name<input id="name" required></label>
+  <label>Email<input id="email" type="email" required></label>
+  <label>Password<input id="password" type="password" minlength="6" required></label>
+  <button id="btn">Register</button>
+  <div id="msg" class="msg"></div>
+</div></main>
+<script>
+const API = "http://localhost:3006/users";
+const $ = id => document.getElementById(id);
+const say = (t, cls) => { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); };
+
+$("btn").addEventListener("click", async () => {
+  const name = $("name").value.trim(), email = $("email").value.trim(), password = $("password").value;
+  if(!name || !/^\S+@\S+\.\S+$/.test(email) || password.length < 6) return say("Enter a name, a valid email and a password of 6+ characters.", "err");
+  $("btn").disabled = true; say("Checking...");
+  try {
+    const { data } = await axios.get(API, { params: { email } });   // GET /users?email=...
+    if(data.length){ say("Email already registered.", "err"); return; }
+    await axios.post(API, { name, email, password });               // POST
+    say("Registration successful!", "ok");
+    $("name").value = $("email").value = $("password").value = "";
+  } catch(e){ say("Something went wrong. Please try again.", "err"); }
+  finally { $("btn").disabled = false; }
+});
+</script></body></html>

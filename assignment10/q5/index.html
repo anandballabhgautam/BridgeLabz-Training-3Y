@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q5 Timetable</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#6b7385;--ac:#2f5bea;--bd:#e1e4ea;--ok:#1f9d55;--bad:#d64545}
+@media(prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1e222c;--ink:#eceff5;--mut:#98a0b3;--bd:#2e3340}}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+main{max-width:640px;margin:auto}h1{font-size:1.4rem;margin:0 0 16px}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--ac);color:#fff;border:0}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:8px}
+.msg{color:var(--mut);margin-top:12px}.err{color:var(--bad)}
+</style>
+<style>.time{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}.sub{display:block;font-weight:600}.fac{color:var(--mut);font-size:.9rem}</style></head>
+<body><main><h1>College timetable</h1>
+<select id="day">
+  <option value="">Select a day</option>
+  <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+  <option>Thursday</option><option>Friday</option><option>Saturday</option>
+</select>
+<div id="out"><p class="msg">Choose a day to see classes.</p></div></main>
+<script>
+const API = "http://localhost:3005/timetable";
+const out = document.getElementById("out");
+document.getElementById("day").addEventListener("change", e => {
+  const day = e.target.value;
+  if(!day){ out.innerHTML = '<p class="msg">Choose a day to see classes.</p>'; return; }
+  out.innerHTML = '<p class="msg">Loading...</p>';
+  fetch(API + "?day=" + encodeURIComponent(day))
+    .then(r => { if(!r.ok) throw new Error(); return r.json(); })
+    .then(list => {
+      if(!list.length){ out.innerHTML = '<p class="msg">No classes today.</p>'; return; }
+      out.innerHTML = list.map(c =>
+        '<div class="row"><div><span class="sub">' + c.subject + '</span><span class="fac">' + c.faculty +
+        '</span></div><span class="time">' + c.time + '</span></div>').join("");
+    })
+    .catch(() => out.innerHTML = '<p class="msg err">Could not load timetable.</p>');
+});
+</script></body></html>

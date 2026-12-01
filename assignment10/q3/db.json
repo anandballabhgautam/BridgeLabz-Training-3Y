@@ -1,0 +1,10 @@
+{
+  "tasks": [
+    {"id": 1, "title": "Finish React assignment", "priority": "High", "completed": false},
+    {"id": 2, "title": "Buy groceries", "priority": "Low", "completed": false},
+    {"id": 3, "title": "Prepare viva notes", "priority": "Medium", "completed": true},
+    {"id": 4, "title": "Fix login bug", "priority": "High", "completed": true},
+    {"id": 5, "title": "Water the plants", "priority": "Low", "completed": true},
+    {"id": 6, "title": "Book train tickets", "priority": "Medium", "completed": false}
+  ]
+}

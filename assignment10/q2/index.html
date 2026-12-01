@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q2 Employee Dashboard</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--mut:#6b7385;--ac:#2f5bea;--bd:#e1e4ea;--ok:#1f9d55;--bad:#d64545}
+@media(prefers-color-scheme:dark){:root{--bg:#14171f;--card:#1e222c;--ink:#eceff5;--mut:#98a0b3;--bd:#2e3340}}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+main{max-width:640px;margin:auto}h1{font-size:1.4rem;margin:0 0 16px}
+input,select,button{font:inherit;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--ac);color:#fff;border:0}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-top:8px}
+.msg{color:var(--mut);margin-top:12px}.err{color:var(--bad)}
+</style>
+<style>.sw{position:relative;width:46px;height:26px;margin-left:auto}.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;inset:0;background:#aab0be;border-radius:26px;cursor:pointer;transition:.2s}
+.sl:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.sl{background:var(--ok)}input:checked+.sl:before{transform:translateX(20px)}
+.badge{font-size:.85rem;color:var(--mut);min-width:60px}#error{display:none;background:#fdeaea;color:var(--bad);padding:10px 14px;border-radius:8px;margin-bottom:8px}</style></head>
+<body><main><h1>Employee status</h1><div id="error"></div><div id="list"><p class="msg">Loading...</p></div></main>
+<script>
+const API = "http://localhost:3002/employees";
+
+function xhr(method, url, body, cb){
+  const x = new XMLHttpRequest();
+  x.open(method, url);
+  if(body) x.setRequestHeader("Content-Type", "application/json");
+  x.onload  = () => cb(x.status >= 200 && x.status < 300, x.responseText);
+  x.onerror = () => cb(false);
+  x.send(body ? JSON.stringify(body) : null);
+}
+function showError(t){ const e = document.getElementById("error"); e.textContent = t; e.style.display = "block"; setTimeout(() => e.style.display = "none", 4000); }
+
+function setRow(row, status){
+  row.querySelector("input").checked = status === "active";
+  row.querySelector(".badge").textContent = status;
+  row.dataset.status = status;
+}
+function toggle(row, id){
+  const old = row.dataset.status;
+  const next = old === "active" ? "inactive" : "active";
+  setRow(row, next);                               // immediate UI update
+  xhr("PATCH", API + "/" + id, { status: next }, ok => {
+    if(!ok){ setRow(row, old); showError("Could not update status. Please try again."); }   // revert
+  });
+}
+xhr("GET", API, null, (ok, text) => {
+  const list = document.getElementById("list");
+  if(!ok){ list.innerHTML = '<p class="msg err">Could not load employees.</p>'; return; }
+  list.innerHTML = "";
+  JSON.parse(text).forEach(emp => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = '<strong>' + emp.name + '</strong><span class="badge"></span>' +
+      '<label class="sw"><input type="checkbox"><span class="sl"></span></label>';
+    setRow(row, emp.status);
+    row.querySelector("input").addEventListener("change", () => toggle(row, emp.id));
+    list.appendChild(row);
+  });
+});
+</script></body></html>
